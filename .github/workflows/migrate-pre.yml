@@ -66,17 +66,17 @@ jobs:
           [[ -n "\$mysql_id" ]] || { echo "No se encuentra el contenedor de MySQL" >&2; exit 1; }
           stamp=\$(date -u +%Y%m%dT%H%M%SZ)
           echo '$sql_b64' | base64 -d > /tmp/aelb-migration.sql
-          docker exec -i "\$mysql_id" sh -c 'MYSQL_PWD="\$MYSQL_PASSWORD" mysqldump --single-transaction --quick -u"\$MYSQL_USER" "\$MYSQL_DATABASE"' | gzip -9 > /var/backups/aelb/before-\$stamp.sql.gz
+          docker exec "\$mysql_id" sh -c 'MYSQL_PWD="\$MYSQL_PASSWORD" mysqldump --no-tablespaces --single-transaction --quick -u"\$MYSQL_USER" "\$MYSQL_DATABASE"' | gzip -9 > /var/backups/aelb/before-\$stamp.sql.gz
           echo "Backup: /var/backups/aelb/before-\$stamp.sql.gz"
           docker exec -i "\$mysql_id" sh -c 'MYSQL_PWD="\$MYSQL_PASSWORD" mysql -u"\$MYSQL_USER" "\$MYSQL_DATABASE"' < /tmp/aelb-migration.sql
           rm -f /tmp/aelb-migration.sql
           echo "Migración aplicada: $MIGRATION"
-          docker exec -i "\$mysql_id" sh -c 'MYSQL_PWD="\$MYSQL_PASSWORD" mysql -u"\$MYSQL_USER" "\$MYSQL_DATABASE" -e "SELECT name, age_category FROM categories WHERE age_category IS NOT NULL ORDER BY name; SHOW COLUMNS FROM categories LIKE \"age_category\";"'
+          docker exec "\$mysql_id" sh -c 'MYSQL_PWD="\$MYSQL_PASSWORD" mysql -u"\$MYSQL_USER" "\$MYSQL_DATABASE" -e "SELECT name, age_category FROM categories WHERE age_category IS NOT NULL ORDER BY name; SHOW COLUMNS FROM categories LIKE \"age_category\";"'
           SCRIPT
           )
-          # AWS-RunShellScript ejecuta con sh; el script se pasa a bash para usar pipefail.
+          # AWS-RunShellScript ejecuta con sh; el script se guarda en un fichero y se ejecuta con bash.
           script_b64="$(printf '%s\n' "$script" | base64 -w0)"
-          params="$(jq -n --arg s "echo $script_b64 | base64 -d | bash" '{commands: [$s]}')"
+          params="$(jq -n --arg s "echo $script_b64 | base64 -d > /tmp/aelb-migrate.sh && bash /tmp/aelb-migrate.sh < /dev/null; rc=\$?; rm -f /tmp/aelb-migrate.sh; exit \$rc" '{commands: [$s]}')"
           command_id="$(aws ssm send-command --region "$AWS_REGION" --instance-ids "$INSTANCE_ID" \
             --document-name AWS-RunShellScript --comment "AELB PRE migration $MIGRATION" \
             --parameters "$params" --query 'Command.CommandId' --output text)"
