@@ -64,8 +64,9 @@ export interface Category {
 }
 
 export type CompetitionAgeCategoryId =
+  | 'PREBENJAMIN' | 'BENJAMIN' | 'ALEVIN' | 'INFANTIL' | 'CADETE_MASCULINO' | 'CADETE_FEMENINO'
   | 'SUB_JUNIOR' | 'JUNIOR' | 'YOUTH' | 'AMATEUR' | 'SENIOR' | 'MASTER'
-  | 'GRAND_MASTER' | 'SENIOR_GRAND_MASTER' | 'SUPER_SENIOR_GRAND_MASTER'
+  | 'GRAND_MASTER' | 'SENIOR_GRAND_MASTER' | 'SUPER_SENIOR_GRAND_MASTER' | 'ADAPTADA'
 
 export interface CompetitionAgeCategory {
   id: CompetitionAgeCategoryId
@@ -74,6 +75,8 @@ export interface CompetitionAgeCategory {
   minimumAge: number | null
   maximumAge: number | null
   shift: 'MORNING' | 'AFTERNOON'
+  requiredGender: 'MALE' | 'FEMALE' | null
+  openWeight: boolean
 }
 
 export interface CategoryData {
