@@ -35,7 +35,9 @@ const EMPTY_FORM: ChampionshipData = {
 }
 
 const DEFAULT_CATEGORY_PRICES: ChampionshipAgeCategoryPrice[] = [
-  'SUB_JUNIOR', 'JUNIOR', 'YOUTH', 'AMATEUR', 'SENIOR', 'MASTER', 'GRAND_MASTER', 'SENIOR_GRAND_MASTER', 'SUPER_SENIOR_GRAND_MASTER',
+  'PREBENJAMIN', 'BENJAMIN', 'ALEVIN', 'INFANTIL', 'CADETE_MASCULINO', 'CADETE_FEMENINO',
+  'SUB_JUNIOR', 'JUNIOR', 'YOUTH', 'AMATEUR', 'SENIOR', 'MASTER',
+  'GRAND_MASTER', 'SENIOR_GRAND_MASTER', 'SUPER_SENIOR_GRAND_MASTER', 'ADAPTADA',
 ].map((ageCategory) => ({ ageCategory: ageCategory as ChampionshipAgeCategoryPrice['ageCategory'], pricePerArm: 20, combinationPrice: 10 }))
 
 function dateLocale(locale: string) {

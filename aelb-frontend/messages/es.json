@@ -611,6 +611,12 @@
     "turnoManana": "Mañana",
     "turnoTarde": "Tarde",
     "edadOpciones": {
+      "PREBENJAMIN": { "label": "Prebenjamín", "detail": "6–7 años" },
+      "BENJAMIN": { "label": "Benjamín", "detail": "8–9 años" },
+      "ALEVIN": { "label": "Alevín", "detail": "10–11 años" },
+      "INFANTIL": { "label": "Infantil", "detail": "12–13 años" },
+      "CADETE_MASCULINO": { "label": "Cadete", "detail": "Masculina · 14–15 años" },
+      "CADETE_FEMENINO": { "label": "Cadete", "detail": "Femenina · 14–15 años" },
       "SUB_JUNIOR": { "label": "Sub Junior", "detail": "U15 · 14–15 años" },
       "JUNIOR": { "label": "Junior", "detail": "U18 · 16–18 años" },
       "YOUTH": { "label": "Youth", "detail": "U23 · 19–23 años" },
@@ -619,7 +625,8 @@
       "MASTER": { "label": "Master", "detail": "Desde 40 años" },
       "GRAND_MASTER": { "label": "Grand Master", "detail": "Desde 50 años" },
       "SENIOR_GRAND_MASTER": { "label": "Senior Grand Master", "detail": "Desde 60 años" },
-      "SUPER_SENIOR_GRAND_MASTER": { "label": "Super Senior Grand Master", "detail": "Desde 70 años" }
+      "SUPER_SENIOR_GRAND_MASTER": { "label": "Super Senior Grand Master", "detail": "Desde 70 años" },
+      "ADAPTADA": { "label": "Adaptada", "detail": "Sin límite de edad · Peso libre" }
     },
     "errorCargar": "Error al cargar las categorías",
     "errorGuardar": "Error al guardar la categoría",
@@ -640,6 +647,7 @@
     "campoCategoriaEdad": "Categoría de edad WAF",
     "campoPesoMaximo": "Peso máximo (kg)",
     "pesoHint": "(dejar vacío = open)",
+    "pesoLibre": "Peso libre",
     "placeholderPeso": "Ej: 80",
     "campoIdentificador": "Identificador de grupo",
     "opcional": "(opcional)",

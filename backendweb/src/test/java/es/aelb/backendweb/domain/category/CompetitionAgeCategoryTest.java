@@ -12,20 +12,27 @@ class CompetitionAgeCategoryTest {
 
     @Test
     void definesOfficialCategoriesAndTheirShifts() {
-        assertEquals(9, CompetitionAgeCategory.values().length);
+        assertEquals(16, CompetitionAgeCategory.values().length);
         assertEquals(List.of(
+                        "PREBENJAMIN", "BENJAMIN", "ALEVIN", "INFANTIL", "CADETE_MASCULINO", "CADETE_FEMENINO",
                         "SUB_JUNIOR", "JUNIOR", "YOUTH", "AMATEUR", "SENIOR", "MASTER", "GRAND_MASTER",
-                        "SENIOR_GRAND_MASTER", "SUPER_SENIOR_GRAND_MASTER"
+                        "SENIOR_GRAND_MASTER", "SUPER_SENIOR_GRAND_MASTER", "ADAPTADA"
                 ),
                 Arrays.stream(CompetitionAgeCategory.values()).map(Enum::name).toList());
         assertEquals(Shift.AFTERNOON, CompetitionAgeCategory.SENIOR.getShift());
-        assertEquals(8, Arrays.stream(CompetitionAgeCategory.values())
+        assertEquals(15, Arrays.stream(CompetitionAgeCategory.values())
                 .filter(category -> category.getShift() == Shift.MORNING)
                 .count());
     }
 
     @Test
     void acceptsAllInclusiveLimitedRanges() {
+        assertRange(CompetitionAgeCategory.PREBENJAMIN, 6, 7);
+        assertRange(CompetitionAgeCategory.BENJAMIN, 8, 9);
+        assertRange(CompetitionAgeCategory.ALEVIN, 10, 11);
+        assertRange(CompetitionAgeCategory.INFANTIL, 12, 13);
+        assertRange(CompetitionAgeCategory.CADETE_MASCULINO, 14, 15);
+        assertRange(CompetitionAgeCategory.CADETE_FEMENINO, 14, 15);
         assertRange(CompetitionAgeCategory.SUB_JUNIOR, 14, 15);
         assertRange(CompetitionAgeCategory.JUNIOR, 16, 18);
         assertRange(CompetitionAgeCategory.YOUTH, 19, 23);
@@ -47,6 +54,27 @@ class CompetitionAgeCategoryTest {
         assertMinimumOnly(CompetitionAgeCategory.GRAND_MASTER, 50);
         assertMinimumOnly(CompetitionAgeCategory.SENIOR_GRAND_MASTER, 60);
         assertMinimumOnly(CompetitionAgeCategory.SUPER_SENIOR_GRAND_MASTER, 70);
+    }
+
+    @Test
+    void cadetCategoriesAreRestrictedBySex() {
+        assertEquals(Gender.MALE, CompetitionAgeCategory.CADETE_MASCULINO.getRequiredGender());
+        assertEquals(Gender.FEMALE, CompetitionAgeCategory.CADETE_FEMENINO.getRequiredGender());
+        assertTrue(CompetitionAgeCategory.CADETE_MASCULINO.acceptsGender(Gender.MALE));
+        assertFalse(CompetitionAgeCategory.CADETE_MASCULINO.acceptsGender(Gender.FEMALE));
+        assertFalse(CompetitionAgeCategory.CADETE_FEMENINO.acceptsGender(Gender.OPEN));
+        assertTrue(CompetitionAgeCategory.SENIOR.acceptsGender(Gender.OPEN));
+    }
+
+    @Test
+    void adaptedCategoryHasNoAgeLimitAndOpenWeight() {
+        assertNull(CompetitionAgeCategory.ADAPTADA.getMinimumAge());
+        assertNull(CompetitionAgeCategory.ADAPTADA.getMaximumAge());
+        assertTrue(CompetitionAgeCategory.ADAPTADA.acceptsAge(0));
+        assertTrue(CompetitionAgeCategory.ADAPTADA.acceptsAge(120));
+        assertTrue(CompetitionAgeCategory.ADAPTADA.isOpenWeight());
+        assertNull(CompetitionAgeCategory.ADAPTADA.getRequiredGender());
+        assertFalse(CompetitionAgeCategory.SENIOR.isOpenWeight());
     }
 
     @Test

@@ -131,7 +131,7 @@ CREATE TABLE categories (
     arm_side     ENUM('RIGHT','LEFT','BOTH')      NOT NULL DEFAULT 'BOTH',
     weight_limit DECIMAL(5,2),
     age_group    VARCHAR(50), -- campo legado compatible con precios y clientes existentes
-    age_category ENUM('SUB_JUNIOR','JUNIOR','YOUTH','AMATEUR','SENIOR','MASTER','GRAND_MASTER','SENIOR_GRAND_MASTER','SUPER_SENIOR_GRAND_MASTER'),
+    age_category ENUM('PREBENJAMIN','BENJAMIN','ALEVIN','INFANTIL','CADETE_MASCULINO','CADETE_FEMENINO','SUB_JUNIOR','JUNIOR','YOUTH','AMATEUR','SENIOR','MASTER','GRAND_MASTER','SENIOR_GRAND_MASTER','SUPER_SENIOR_GRAND_MASTER','ADAPTADA'),
     shift        ENUM('MORNING','AFTERNOON')        NOT NULL DEFAULT 'MORNING',
 
     CONSTRAINT pk_categories      PRIMARY KEY (id),
@@ -368,7 +368,7 @@ CREATE INDEX idx_pricing_rules_active   ON pricing_rules (active);
 CREATE TABLE championship_age_category_prices (
     id                BIGINT NOT NULL AUTO_INCREMENT,
     championship_id   CHAR(36) NOT NULL,
-    age_category      ENUM('SUB_JUNIOR','JUNIOR','YOUTH','AMATEUR','SENIOR','MASTER','GRAND_MASTER','SENIOR_GRAND_MASTER','SUPER_SENIOR_GRAND_MASTER') NOT NULL,
+    age_category      ENUM('PREBENJAMIN','BENJAMIN','ALEVIN','INFANTIL','CADETE_MASCULINO','CADETE_FEMENINO','SUB_JUNIOR','JUNIOR','YOUTH','AMATEUR','SENIOR','MASTER','GRAND_MASTER','SENIOR_GRAND_MASTER','SUPER_SENIOR_GRAND_MASTER','ADAPTADA') NOT NULL,
     price_per_arm     DECIMAL(8,2) NOT NULL,
     combination_price DECIMAL(8,2) NOT NULL DEFAULT 10.00,
     CONSTRAINT pk_championship_age_category_prices PRIMARY KEY (id),
@@ -441,7 +441,9 @@ INSERT INTO categories (id, name, gender, arm_side, weight_limit, age_group, age
     (UUID(), 'Senior Femenino Izquierdo -60kg', 'FEMALE', 'LEFT',  60.00,  'SENIOR', 'SENIOR', 'AFTERNOON'),
     (UUID(), 'Senior Femenino Izquierdo +60kg', 'FEMALE', 'LEFT',  NULL,   'SENIOR', 'SENIOR', 'AFTERNOON'),
     (UUID(), 'Junior Masculino Derecho -70kg',  'MALE',   'RIGHT', 70.00,  'JUNIOR', 'JUNIOR', 'MORNING'),
-    (UUID(), 'Junior Femenino Derecho -60kg',   'FEMALE', 'RIGHT', 60.00,  'JUNIOR', 'JUNIOR', 'MORNING')
+    (UUID(), 'Junior Femenino Derecho -60kg',   'FEMALE', 'RIGHT', 60.00,  'JUNIOR', 'JUNIOR', 'MORNING'),
+    (UUID(), 'Adaptada Open Derecho',           'OPEN',   'RIGHT', NULL,   'ADAPTADA', 'ADAPTADA', 'MORNING'),
+    (UUID(), 'Adaptada Open Izquierdo',         'OPEN',   'LEFT',  NULL,   'ADAPTADA', 'ADAPTADA', 'MORNING')
 ON DUPLICATE KEY UPDATE
     gender = VALUES(gender), arm_side = VALUES(arm_side), weight_limit = VALUES(weight_limit),
     age_group = VALUES(age_group), age_category = VALUES(age_category), shift = VALUES(shift);
