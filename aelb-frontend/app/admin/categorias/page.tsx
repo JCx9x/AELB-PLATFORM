@@ -15,9 +15,17 @@ import {
 import { getSession } from '../../lib/auth'
 
 const AGE_OPTION_IDS = [
+  'PREBENJAMIN', 'BENJAMIN', 'ALEVIN', 'INFANTIL', 'CADETE_MASCULINO', 'CADETE_FEMENINO',
   'SUB_JUNIOR', 'JUNIOR', 'YOUTH', 'AMATEUR', 'SENIOR', 'MASTER',
-  'GRAND_MASTER', 'SENIOR_GRAND_MASTER', 'SUPER_SENIOR_GRAND_MASTER',
+  'GRAND_MASTER', 'SENIOR_GRAND_MASTER', 'SUPER_SENIOR_GRAND_MASTER', 'ADAPTADA',
 ] as const
+
+// Reglas propias de algunas categorías; el backend las vuelve a validar.
+const REQUIRED_GENDER: Partial<Record<(typeof AGE_OPTION_IDS)[number], 'MALE' | 'FEMALE'>> = {
+  CADETE_MASCULINO: 'MALE',
+  CADETE_FEMENINO:  'FEMALE',
+}
+const OPEN_WEIGHT_IDS: ReadonlyArray<string> = ['ADAPTADA']
 
 // ── Empty form ─────────────────────────────────────────────────────────────────
 
@@ -59,6 +67,9 @@ export default function CategoriasPage() {
   const [form,        setForm]        = useState<CategoryData>(EMPTY_FORM)
   const [saving,      setSaving]      = useState(false)
   const [formError,   setFormError]   = useState<string | null>(null)
+
+  const requiredGender = form.ageCategory ? REQUIRED_GENDER[form.ageCategory as (typeof AGE_OPTION_IDS)[number]] : undefined
+  const isOpenWeight = form.ageCategory != null && OPEN_WEIGHT_IDS.includes(form.ageCategory)
 
   const generatedTitle = `${AGE_OPTIONS.find((item) => item.id === form.ageCategory)?.label ?? form.ageGroup ?? ''} ${GENDER_LABELS[form.gender]} ${ARM_LABELS[form.armSide]}${form.weightLimit == null ? '' : ` -${Number(form.weightLimit)}kg`}`.trim()
 
@@ -124,7 +135,14 @@ export default function CategoriasPage() {
   function setAgeCategory(ageCategory: CategoryData['ageCategory']) {
     const option = AGE_OPTIONS.find((item) => item.id === ageCategory)
     if (!option) return
-    setForm((prev) => ({ ...prev, ageCategory, ageGroup: ageCategory, shift: ageCategory === 'SENIOR' ? 'AFTERNOON' : 'MORNING' }))
+    setForm((prev) => ({
+      ...prev,
+      ageCategory,
+      ageGroup: ageCategory,
+      shift: ageCategory === 'SENIOR' ? 'AFTERNOON' : 'MORNING',
+      gender: (ageCategory && REQUIRED_GENDER[ageCategory]) ?? prev.gender,
+      weightLimit: ageCategory && OPEN_WEIGHT_IDS.includes(ageCategory) ? null : prev.weightLimit,
+    }))
   }
 
   // ── Submit ────────────────────────────────────────────────────────────────
@@ -365,7 +383,8 @@ export default function CategoriasPage() {
                   {(['MALE', 'FEMALE', 'OPEN'] as const).map((g) => (
                     <button key={g} type="button"
                       onClick={() => setField('gender', g)}
-                      className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest rounded-[0.25rem] border-2 transition-colors"
+                      disabled={requiredGender != null && requiredGender !== g}
+                      className="flex-1 py-2.5 text-xs font-bold uppercase tracking-widest rounded-[0.25rem] border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       style={{
                         borderColor:     form.gender === g ? 'var(--color-primary-cta)' : 'var(--color-outline)',
                         backgroundColor: form.gender === g ? 'var(--color-primary-cta)' : 'transparent',
@@ -444,8 +463,9 @@ export default function CategoriasPage() {
                   step={0.5}
                   value={form.weightLimit ?? ''}
                   onChange={(e) => setField('weightLimit', e.target.value === '' ? null : Number(e.target.value))}
-                  placeholder={t('placeholderPeso')}
-                  className="w-full px-4 py-3 text-base rounded-[0.25rem] outline-none transition-all
+                  placeholder={isOpenWeight ? t('pesoLibre') : t('placeholderPeso')}
+                  disabled={isOpenWeight}
+                  className="disabled:opacity-60 disabled:cursor-not-allowed w-full px-4 py-3 text-base rounded-[0.25rem] outline-none transition-all
                     focus:ring-2 focus:ring-[#d32f2f] focus:border-transparent"
                   style={{
                     backgroundColor: 'var(--color-surface)',

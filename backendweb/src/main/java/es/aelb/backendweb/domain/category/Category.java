@@ -20,13 +20,7 @@ public class Category extends AggregateRoot<CategoryId> {
                      ArmSide armSide, BigDecimal weightLimit, String ageGroup,
                      CompetitionAgeCategory ageCategory, Shift shift) {
         super(id);
-        this.gender      = gender;
-        this.armSide     = armSide;
-        this.weightLimit = weightLimit;
-        this.ageCategory = ageCategory != null ? ageCategory : CompetitionAgeCategory.fromIdentifier(ageGroup).orElse(null);
-        this.ageGroup    = this.ageCategory != null ? this.ageCategory.name() : ageGroup;
-        this.shift       = this.ageCategory != null ? this.ageCategory.getShift() : shift;
-        this.name        = titleFor(gender, armSide, weightLimit, this.ageGroup, this.ageCategory);
+        apply(gender, armSide, weightLimit, ageGroup, ageCategory, shift);
     }
 
     public static Category create(Gender gender, ArmSide armSide,
@@ -44,13 +38,24 @@ public class Category extends AggregateRoot<CategoryId> {
     public void update(Gender gender, ArmSide armSide,
                        BigDecimal weightLimit, String ageGroup,
                        CompetitionAgeCategory ageCategory, Shift shift) {
+        apply(gender, armSide, weightLimit, ageGroup, ageCategory, shift);
+    }
+
+    private void apply(Gender gender, ArmSide armSide, BigDecimal weightLimit, String ageGroup,
+                       CompetitionAgeCategory ageCategory, Shift shift) {
+        CompetitionAgeCategory effectiveAgeCategory = ageCategory != null ? ageCategory
+                : CompetitionAgeCategory.fromIdentifier(ageGroup).orElse(null);
+        if (effectiveAgeCategory != null && !effectiveAgeCategory.acceptsGender(gender)) {
+            throw new GenderNotAllowedException(effectiveAgeCategory);
+        }
         this.gender      = gender;
         this.armSide     = armSide;
-        this.weightLimit = weightLimit;
-        this.ageCategory = ageCategory != null ? ageCategory : CompetitionAgeCategory.fromIdentifier(ageGroup).orElse(null);
-        this.ageGroup    = this.ageCategory != null ? this.ageCategory.name() : ageGroup;
-        this.shift       = this.ageCategory != null ? this.ageCategory.getShift() : shift;
-        this.name        = titleFor(gender, armSide, weightLimit, this.ageGroup, this.ageCategory);
+        // Las categorías de peso libre nunca guardan límite de peso.
+        this.weightLimit = effectiveAgeCategory != null && effectiveAgeCategory.isOpenWeight() ? null : weightLimit;
+        this.ageCategory = effectiveAgeCategory;
+        this.ageGroup    = effectiveAgeCategory != null ? effectiveAgeCategory.name() : ageGroup;
+        this.shift       = effectiveAgeCategory != null ? effectiveAgeCategory.getShift() : shift;
+        this.name        = titleFor(gender, armSide, this.weightLimit, this.ageGroup, effectiveAgeCategory);
     }
 
     public static String titleFor(Gender gender, ArmSide armSide, BigDecimal weightLimit,
@@ -85,6 +90,13 @@ public class Category extends AggregateRoot<CategoryId> {
     public static final class NameAlreadyExistsException extends DomainException {
         public NameAlreadyExistsException(String name) {
             super("Ya existe una categoría con el nombre: " + name);
+        }
+    }
+
+    public static final class GenderNotAllowedException extends DomainException {
+        public GenderNotAllowedException(CompetitionAgeCategory ageCategory) {
+            super("La categoría " + ageCategory.getDisplayName() + " solo admite el sexo "
+                    + (ageCategory.getRequiredGender() == Gender.MALE ? "masculino" : "femenino") + ".");
         }
     }
 
